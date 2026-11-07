@@ -82,11 +82,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1793364889,
-        "narHash": "sha256-h8No6aILhRjIXo3kX12P4OdK6I7lR8JpMagYisFYxLU=",
+        "lastModified": 1794014162,
+        "narHash": "sha256-dLIJakrGOwnLcsgFWMbUkBwdNt7ZU8FcSJeRS7cjOvE=",
         "owner": "nixcloud",
         "repo": "libfenix",
-        "rev": "82bde1ddaa81186f95d3171db2a16362a4b12fe1",
+        "rev": "06ef9ecc7862a6b67fb509c6f1a306effe6507e0",
         "type": "github"
       },
       "original": {
