@@ -1,0 +1,333 @@
+.mainNixcloud {
+    background: url(../images/sun.jpg) no-repeat left bottom;
+    background-size: cover;
+    background-color: #F77602;
+}
+
+#meerkat {
+    overflow-x: hidden;
+    overflow-y: hidden;
+}
+
+.meerkatScene {
+    position: relative;
+    padding: 0;
+    margin: -2% 0;
+    width: 140%;
+    left: -10%;
+    top: -2%;
+    overflow-x: hidden;
+    overflow-y: hidden;
+}
+
+.layer:hover .firefly {
+    animation-play-state: running;
+}
+
+.layer {
+    width: 120vw;
+}
+
+.layer img {
+    width: 120vw;
+    height: 50%;
+}
+
+.firefly {
+    animation-play-state: paused;
+    position: fixed;
+    z-index: 10;
+    background-size: 5% 5%;
+    height: 100%;
+    width: 30%;
+    background-repeat: no-repeat;
+    background-image: url(../images/firefly.png);
+}
+
+.firefly.a {
+  top: 82%;
+  left: 18%;
+  animation: fireflya 30s 0.1s infinite linear;
+  animation-play-state: paused;
+}
+
+@keyframes fireflya {
+
+0% {top: 87% ; left: 10%;}
+4% {top: 91% ; left: 12%;}
+9% {top: 87% ; left: 15%;}
+13% {top: 84% ; left: 15%;}
+18% {top: 78% ; left: 14%;}
+22% {top: 76% ; left: 12%;}
+27% {top: 76% ; left: 11%;}
+31% {top: 80% ; left: 10%;}
+36% {top: 86% ; left: 11%;}
+40% {top: 85% ; left: 14%;}
+45% {top: 82% ; left: 15%;}
+50% {top: 84% ; left: 15%;}
+54% {top: 89% ; left: 13%;}
+59% {top: 89% ; left: 12%;}
+63% {top: 85% ; left: 11%;}
+68% {top: 83% ; left: 10%;}
+72% {top: 89% ; left: 9%;}
+77% {top: 89% ; left: 13%;}
+81% {top: 87% ; left: 13%;}
+86% {top: 76% ; left: 12%;}
+90% {top: 78% ; left: 10%;}
+95% {top: 82% ; left: 9%;}
+100% {top: 87% ; left: 10%;} 
+}
+
+.firefly.b {
+  top: 86% ; left: 11%;
+  animation: fireflyb 50s 0.1s infinite linear;
+  animation-play-state: paused;
+}
+
+@keyframes fireflyb {
+0% {top: 86% ; left: 11%;}
+1% {top: 78% ; left: 12%;}
+3% {top: 78% ; left: 10%;}
+5% {top: 79% ; left: 9%;}
+7% {top: 86% ; left: 11%;}
+9% {top: 89% ; left: 13%;}
+10% {top: 89% ; left: 14%;}
+12% {top: 85% ; left: 15%;}
+14% {top: 83% ; left: 15%;}
+16% {top: 88% ; left: 16%;}
+18% {top: 86% ; left: 16%;}
+20% {top: 83% ; left: 14%;}
+21% {top: 79% ; left: 14%;}
+23% {top: 78% ; left: 12%;}
+25% {top: 78% ; left: 12%;}
+27% {top: 79% ; left: 11%;}
+29% {top: 83% ; left: 10%;}
+30% {top: 84% ; left: 10%;}
+32% {top: 87% ; left: 10%;}
+34% {top: 88% ; left: 10%;}
+36% {top: 89% ; left: 11%;}
+38% {top: 89% ; left: 13%;}
+40% {top: 86% ; left: 14%;}
+41% {top: 89% ; left: 13%;}
+43% {top: 86% ; left: 13%;}
+45% {top: 89% ; left: 13%;}
+47% {top: 89% ; left: 10%;}
+49% {top: 88% ; left: 12%;}
+50% {top: 86% ; left: 12%;}
+52% {top: 85% ; left: 11%;}
+54% {top: 83% ; left: 11%;}
+56% {top: 82% ; left: 12%;}
+58% {top: 82% ; left: 12%;}
+60% {top: 82% ; left: 13%;}
+61% {top: 83% ; left: 14%;}
+63% {top: 86% ; left: 15%;}
+65% {top: 88% ; left: 15%;}
+67% {top: 88% ; left: 14%;}
+69% {top: 89% ; left: 14%;}
+70% {top: 89% ; left: 13%;}
+72% {top: 89% ; left: 12%;}
+74% {top: 89% ; left: 11%;}
+76% {top: 86% ; left: 10%;}
+78% {top: 82% ; left: 10%;}
+80% {top: 82% ; left: 10%;}
+81% {top: 80% ; left: 11%;}
+83% {top: 79% ; left: 12%;}
+85% {top: 79% ; left: 12%;}
+87% {top: 78% ; left: 12%;}
+89% {top: 77% ; left: 12%;}
+90% {top: 75% ; left: 11%;}
+92% {top: 76% ; left: 9%;}
+94% {top: 76% ; left: 9%;}
+96% {top: 79% ; left: 9%;}
+98% {top: 84% ; left: 8%;}
+100% {top: 86% ; left: 11%;}
+}
+
+.firefly.c {
+top: 82% ; left: 71%;
+  animation: fireflyc 40s 0.1s infinite linear;
+  animation-play-state: paused;
+}
+
+@keyframes fireflyc {
+0% {top: 82% ; left: 71%;}
+3% {top: 79% ; left: 70%;}
+6% {top: 78% ; left: 70%;}
+10% {top: 78% ; left: 69%;}
+13% {top: 78% ; left: 69%;}
+16% {top: 79% ; left: 69%;}
+20% {top: 80% ; left: 70%;}
+23% {top: 82% ; left: 70%;}
+26% {top: 80% ; left: 71%;}
+30% {top: 78% ; left: 70%;}
+33% {top: 77% ; left: 68%;}
+36% {top: 77% ; left: 67%;}
+40% {top: 76% ; left: 66%;}
+43% {top: 80% ; left: 66%;}
+46% {top: 84% ; left: 66%;}
+50% {top: 89% ; left: 65%;}
+53% {top: 87% ; left: 65%;}
+56% {top: 88% ; left: 67%;}
+60% {top: 86% ; left: 67%;}
+63% {top: 85% ; left: 68%;}
+66% {top: 89% ; left: 68%;}
+70% {top: 87% ; left: 68%;}
+73% {top: 89% ; left: 70%;}
+76% {top: 87% ; left: 69%;}
+80% {top: 85% ; left: 70%;}
+83% {top: 86% ; left: 70%;}
+86% {top: 81% ; left: 70%;}
+90% {top: 81% ; left: 69%;}
+93% {top: 80% ; left: 70%;}
+96% {top: 80% ; left: 70%;}
+100% {top: 82% ; left: 71%;}
+}
+
+.firefly.d {
+top: 82% ; left: 71%;
+  animation: fireflyd 40s 0.1s infinite linear;
+  animation-play-state: paused;
+}
+
+@keyframes fireflyd {
+0% {top: 85% ; left: 66%;}
+3% {top: 82% ; left: 66%;}
+6% {top: 78% ; left: 67%;}
+9% {top: 78% ; left: 67%;}
+12% {top: 78% ; left: 68%;}
+16% {top: 75% ; left: 70%;}
+19% {top: 74% ; left: 68%;}
+22% {top: 80% ; left: 68%;}
+25% {top: 80% ; left: 69%;}
+29% {top: 80% ; left: 70%;}
+32% {top: 81% ; left: 71%;}
+35% {top: 85% ; left: 71%;}
+38% {top: 85% ; left: 70%;}
+41% {top: 84% ; left: 69%;}
+45% {top: 86% ; left: 69%;}
+48% {top: 86% ; left: 70%;}
+51% {top: 88% ; left: 71%;}
+54% {top: 89% ; left: 70%;}
+58% {top: 87% ; left: 70%;}
+61% {top: 89% ; left: 69%;}
+64% {top: 89% ; left: 68%;}
+67% {top: 87% ; left: 68%;}
+70% {top: 87% ; left: 67%;}
+74% {top: 89% ; left: 67%;}
+77% {top: 89% ; left: 66%;}
+80% {top: 84% ; left: 66%;}
+83% {top: 83% ; left: 67%;}
+87% {top: 83% ; left: 68%;}
+90% {top: 81% ; left: 68%;}
+93% {top: 81% ; left: 67%;}
+96% {top: 78% ; left: 66%;}
+100% {top: 85% ; left: 66%;}
+}
+
+.firefly.e {
+top: 83% ; left: 84%;
+  animation: fireflye 50s 0.1s infinite linear;
+  animation-play-state: paused;
+}
+@keyframes fireflye {
+0% {top: 83% ; left: 84%;}
+2% {top: 81% ; left: 83%;}
+4% {top: 80% ; left: 83%;}
+6% {top: 78% ; left: 83%;}
+8% {top: 75% ; left: 83%;}
+10% {top: 76% ; left: 84%;}
+12% {top: 77% ; left: 84%;}
+14% {top: 75% ; left: 84%;}
+16% {top: 73% ; left: 83%;}
+18% {top: 73% ; left: 83%;}
+20% {top: 75% ; left: 83%;}
+22% {top: 76% ; left: 83%;}
+24% {top: 78% ; left: 84%;}
+26% {top: 81% ; left: 84%;}
+28% {top: 84% ; left: 84%;}
+30% {top: 89% ; left: 84%;}
+32% {top: 85% ; left: 84%;}
+34% {top: 85% ; left: 84%;}
+36% {top: 86% ; left: 83%;}
+38% {top: 84% ; left: 82%;}
+40% {top: 83% ; left: 83%;}
+42% {top: 83% ; left: 84%;}
+44% {top: 85% ; left: 84%;}
+46% {top: 86% ; left: 85%;}
+48% {top: 86% ; left: 87%;}
+50% {top: 85% ; left: 88%;}
+52% {top: 84% ; left: 88%;}
+54% {top: 81% ; left: 88%;}
+56% {top: 78% ; left: 88%;}
+58% {top: 76% ; left: 88%;}
+60% {top: 76% ; left: 89%;}
+62% {top: 77% ; left: 89%;}
+64% {top: 81% ; left: 89%;}
+66% {top: 82% ; left: 89%;}
+68% {top: 82% ; left: 88%;}
+70% {top: 82% ; left: 88%;}
+72% {top: 83% ; left: 88%;}
+74% {top: 85% ; left: 87%;}
+76% {top: 82% ; left: 87%;}
+78% {top: 80% ; left: 86%;}
+80% {top: 78% ; left: 85%;}
+82% {top: 77% ; left: 85%;}
+84% {top: 76% ; left: 84%;}
+86% {top: 76% ; left: 84%;}
+88% {top: 75% ; left: 83%;}
+90% {top: 75% ; left: 83%;}
+92% {top: 78% ; left: 83%;}
+94% {top: 77% ; left: 84%;}
+96% {top: 75% ; left: 84%;}
+98% {top: 74% ; left: 83%;}
+100% {top: 83% ; left: 84%;}
+}
+
+.firefly.f {
+top: 80% ; left: 27%;
+  animation: fireflyf 50s 0.1s infinite linear;
+  animation-play-state: paused;
+}
+@keyframes fireflyf {
+0% {top: 80% ; left: 27%;}
+2% {top: 76% ; left: 27%;}
+5% {top: 75% ; left: 29%;}
+7% {top: 75% ; left: 29%;}
+10% {top: 80% ; left: 30%;}
+12% {top: 83% ; left: 30%;}
+15% {top: 87% ; left: 32%;}
+17% {top: 87% ; left: 30%;}
+20% {top: 85% ; left: 29%;}
+22% {top: 88% ; left: 29%;}
+25% {top: 88% ; left: 28%;}
+27% {top: 87% ; left: 28%;}
+30% {top: 83% ; left: 28%;}
+32% {top: 82% ; left: 29%;}
+35% {top: 79% ; left: 29%;}
+37% {top: 78% ; left: 28%;}
+40% {top: 77% ; left: 27%;}
+42% {top: 77% ; left: 26%;}
+45% {top: 77% ; left: 25%;}
+47% {top: 80% ; left: 26%;}
+50% {top: 80% ; left: 28%;}
+52% {top: 76% ; left: 28%;}
+55% {top: 75% ; left: 29%;}
+57% {top: 75% ; left: 29%;}
+60% {top: 79% ; left: 29%;}
+62% {top: 82% ; left: 29%;}
+65% {top: 84% ; left: 29%;}
+67% {top: 84% ; left: 28%;}
+70% {top: 84% ; left: 28%;}
+72% {top: 87% ; left: 28%;}
+75% {top: 87% ; left: 29%;}
+77% {top: 83% ; left: 29%;}
+80% {top: 81% ; left: 29%;}
+82% {top: 76% ; left: 28%;}
+85% {top: 74% ; left: 29%;}
+87% {top: 72% ; left: 31%;}
+90% {top: 75% ; left: 30%;}
+92% {top: 78% ; left: 29%;}
+95% {top: 76% ; left: 28%;}
+97% {top: 76% ; left: 27%;}
+100% {top: 80% ; left: 27%;}
+}

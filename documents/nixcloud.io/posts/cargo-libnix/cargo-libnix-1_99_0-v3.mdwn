@@ -1,0 +1,52 @@
+[[!title cargo (libnix) 1.99.0+v3: cross compiling]]
+[[!meta date="2026-11-06 12:00"]]
+[[!tag nix rust cargo libnix cross-compiling]]
+[[!series cargo-libnix]]
+[[!summary cargo (libnix) 1.99.0+v3: cross compiling in nix mode]]
+
+[[!img /media/nixcloud-logo.png class="noFancy" style="float: right" width="120px"]]
+
+# cargo (libnix) 1.99.0+v3
+
+[cargo (libnix)](https://github.com/nixcloud/cargo) is cargo with a nix backend: with `CARGO_BACKEND=nix`,
+`cargo build` writes one derivation per unit and builds them with nix, so every crate is built in the nix sandbox
+and the result lands in the nix store. The release `libnix-1.99.0+v3` brings cross compiling.
+
+# what's new
+
+## the linker of rustc ≥ 1.90
+
+Since 1.90 rustc links x86_64-linux binaries with its bundled lld, past the ld wrapper of nix's cc: no rpath, the
+binaries miss their libraries. Up to v2 the toolchain passed `-C linker-features=-lld` to every rustc call, which is
+an error for any other `--target`. v3 wraps rustc's bundled `ld.lld` with nixpkgs' ld-wrapper instead.
+
+## the std of `--target`
+
+The toolchain of the generated `cargo_build_caller.nix` adds the rust-std of each `--target` of the build.
+
+# cross compiling tests
+
+| target | runs with |
+|---|---|
+| `x86_64-unknown-linux-gnu`, `x86_64-unknown-linux-musl` | native |
+| `i686-`, `aarch64-`, `riscv64gc-unknown-linux-musl`, `armv7-unknown-linux-musleabihf` | qemu-user |
+| `wasm32-wasip1` | wasmtime |
+| `wasm32-unknown-unknown` | checked to be WebAssembly |
+
+Crates with C code need a C compiler for the target in their build environment, e.g. from `Cargo.dependencies.nix`:
+
+```nix
+{ pkgs }:
+with pkgs;
+let
+  muslcc = [ pkgsCross.musl64.stdenv.cc pkgsCross.musl64.stdenv.cc.bintools ];
+  muslenv = {
+    CC_x86_64_unknown_linux_musl = "x86_64-unknown-linux-musl-cc";
+    AR_x86_64_unknown_linux_musl = "x86_64-unknown-linux-musl-ar";
+  };
+in
+{
+  deps = { "libsqlite3-sys" = muslcc; "ring" = muslcc; };
+  envs = { "libsqlite3-sys" = muslenv; "ring" = muslenv; };
+}
+```
