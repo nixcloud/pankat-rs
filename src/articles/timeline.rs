@@ -215,11 +215,6 @@ fn create_timeline_container(articles: &Vec<ArticleWithTags>) -> String {
     }
 
     page_content.push_str("</div><!-- /.timeline-container -->");
-    page_content.push_str(
-        r#"
-            </div><!-- /.timeline-container -->
-        "#,
-    );
     page_content
 }
 
