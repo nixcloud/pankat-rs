@@ -283,7 +283,14 @@ in
         "^~ ${s}/specialpages" = proxy;
         "= ${s}/api/session" = proxy;
         "= ${s}/github-webhook" = proxy;
-        "^~ ${s}/posts/" = static "${cfg.input}/posts";
+        # the article sources (.mdwn, the 'article source' links) aren't in nginx's mime.types: text instead of
+        # application/octet-stream (a download); the images next to them keep their types
+        "^~ ${s}/posts/" = let p = static "${cfg.input}/posts"; in p // {
+          extraConfig = ''
+            ${p.extraConfig}
+            default_type "text/plain; charset=utf-8";
+          '';
+        };
         "^~ ${s}/media/" = static "${cfg.input}/media";
         "^~ ${s}/assets/" = static cfg.assets;
         "^~ ${s}/wasm/" = static cfg.wasm;

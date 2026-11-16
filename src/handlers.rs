@@ -176,12 +176,25 @@ fn safe_join(base: &Path, uri_path: &str) -> Option<PathBuf> {
 async fn serve_file(path: Option<PathBuf>) -> Result<Response, AppError> {
     let path = path.ok_or(AppError::NotFound)?;
     let contents = fs::read(&path).await.map_err(|_| AppError::NotFound)?;
-    let mime_type = mime_guess::from_path(&path).first_or_text_plain();
     Response::builder()
         .status(StatusCode::OK)
-        .header(header::CONTENT_TYPE, mime_type.as_ref())
+        .header(header::CONTENT_TYPE, content_type(&path))
         .body(contents.into())
         .map_err(|_| AppError::InternalError)
+}
+
+/// the article sources (.mdwn, the 'article source' links) are text, and all text is utf-8: without the charset
+/// browsers guess one and show umlauts, `≥`, `…` garbled
+fn content_type(path: &Path) -> String {
+    let mime_type = match path.extension().and_then(|e| e.to_str()) {
+        Some("mdwn") => mime_guess::mime::TEXT_PLAIN,
+        _ => mime_guess::from_path(path).first_or_text_plain(),
+    };
+    if mime_type.type_() == mime_guess::mime::TEXT && mime_type.get_param("charset").is_none() {
+        format!("{}; charset=utf-8", mime_type)
+    } else {
+        mime_type.to_string()
+    }
 }
 
 pub async fn serve_index() -> Result<Response, AppError> {
@@ -323,8 +336,19 @@ async fn handle_socket(mut socket: WebSocket, admin: bool) {
 
 #[cfg(test)]
 mod tests {
-    use super::safe_join;
+    use super::{content_type, safe_join};
     use std::path::{Path, PathBuf};
+
+    #[test]
+    fn test_content_type() {
+        let ct = |p: &str| content_type(Path::new(p));
+        assert_eq!(ct("posts/libnix/libnix.mdwn"), "text/plain; charset=utf-8");
+        assert_eq!(ct("index.html"), "text/html; charset=utf-8");
+        assert_eq!(ct("assets/css/style.css"), "text/css; charset=utf-8");
+        assert_eq!(ct("media/nixcloud.png"), "image/png");
+        assert_eq!(ct("wasm/pankat_wasm_bg.wasm"), "application/wasm");
+        assert_eq!(ct("posts/no-extension"), "text/plain; charset=utf-8");
+    }
 
     #[test]
     fn test_safe_join() {
