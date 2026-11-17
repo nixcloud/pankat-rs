@@ -274,14 +274,213 @@ the moment (see [building](#building)).
 
 # NixOS module
 
-**note: untested** on a real host, so far only checked in a NixOS VM test (no TLS/ACME, no
-`git.url`), report what breaks.
+**note: untested** on a real host, so far only checked in a NixOS VM test (three instances, no TLS/ACME,
+`git.url` only with a local repository), report what breaks.
 
-the flake has a NixOS module, `nixosModules.default`, which runs pankat as a systemd service and
-puts nginx in front of it: nginx serves the static files from the output and input directories
-and from the package (assets, wasm) directly, and passes only the websocket, the login, the drafts,
+the flake has a NixOS module, `nixosModules.default`, which runs one or more blogs, each as a systemd
+service with nginx in front of it: nginx serves the static files from the output and input directories
+and from the nix store (theme, wasm) directly, and passes only the websocket, the login, the drafts,
 the special pages and the session state to `pankat`. live updates still work, pankat rewrites the
 html documents in the output directory on file system changes.
+
+every blog is an instance, `services.pankat.instances.<name>`, with
+
+* the service `pankat-<name>` (and `pankat-<name>-git` with a timer, when `git.url` is set)
+* its state in `/nixcloud.webservices/<name>/documents/` (`stateDir`):
+
+  ```
+  /nixcloud.webservices/blog.lastlog.de/documents/
+  ├── blog.lastlog.de/   the documents (posts/, media/), a checkout of git.url
+  ├── output/            the generated html
+  └── pankat.sqlite
+  ```
+
+* a theme, templates, pandoc lua filters, css and js:
+  * `theme = "blog.lastlog.de"` (default) or `"nixcloud.io"`: read-only from the nix store
+    (`share/pankat/themes/<theme>` of the package). a pankat update brings its theme along, pankat
+    notices changed templates and writes the html again
+  * `theme = "documents"`: a theme of your own, in the documents of the blog, see
+    [a theme in the documents](#a-theme-in-the-documents)
+* a port of its own (`port`), nginx proxies to it; keep it closed in the firewall
+
+all options: [nixos-module.nix](nixos-module.nix)
+
+## a theme in the documents
+
+instead of the themes of pankat-rs, a blog can bring its own: a directory in its documents (its git
+repository), `assets/` by default, next to `posts/` and `media/`:
+
+```
+blog.example.de/          the documents, git.url
+├── posts/
+├── media/
+└── assets/               the theme: css/ fonts/ js/ pandoc-lua/ templates/
+```
+
+```nix
+services.pankat.instances."blog.example.de" = {
+  siteUrl = "https://example.de/blog";
+  port = 5002;
+  theme = "documents";
+  # themeDirectory = "assets";   # relative to the documents
+  git.url = "git@github.com:you/blog.example.de.git";
+  nginx.virtualHost = "example.de";
+};
+```
+
+* start with a copy of a theme of pankat-rs: `documents/assets` (blog.lastlog.de) or
+  `documents/nixcloud.io/assets`; all files pankat needs are listed in
+  [src/renderer/assets.rs](src/renderer/assets.rs), it checks them on startup
+* a `git push` updates the theme like the articles (git timer or github webhook): css and js are served
+  as they are, and when templates or pandoc lua filters change, the module restarts pankat
+  (`pankat-<name>-theme.path`), which reads them on startup and writes the html again
+* until the documents are cloned, pankat waits (it restarts every 5 seconds while the theme is missing)
+* the templates are html and javascript of the blog: whoever can push to the documents can change
+  them, as with the articles
+* without NixOS: `pankat --input documents/blog.example.de --assets documents/blog.example.de/assets`
+
+## NixOS without flakes (/etc/nixos)
+
+a normal `/etc/nixos/configuration.nix`, one file per blog. the module comes from the flake via
+`builtins.getFlake`, which needs `nix.settings.experimental-features = [ "nix-command" "flakes" ];`
+on the host (already the case if you use `nix develop`).
+
+`/etc/nixos/pankat.nix`, the module, pinned to a commit of pankat-rs (update the rev to update pankat
+and the themes):
+
+```nix
+{ ... }:
+let
+  pankat = builtins.getFlake "github:nixcloud/pankat-rs/<commit>";
+in
+{
+  imports = [ pankat.nixosModules.default ];
+}
+```
+
+both blog files import it; by its path, so NixOS loads it once (calling `getFlake` in each blog file
+would declare the options twice).
+
+`/etc/nixos/blog.lastlog.de.nix`:
+
+```nix
+{ ... }:
+{
+  imports = [ ./pankat.nix ];
+
+  services.pankat.instances."blog.lastlog.de" = {
+    siteUrl = "https://lastlog.de/blog";
+    subdir = "/blog";
+    port = 5000;
+    # private repository: ssh with a read-only deploy key, no token in the url (it ends up in the nix store)
+    git.url = "git@github.com:you/blog.lastlog.de.git";
+    git.sshKey = "/etc/pankat/blog.lastlog.de.deploy-key";
+    environmentFile = "/etc/pankat/blog.lastlog.de.env";
+    nginx.virtualHost = "lastlog.de";
+  };
+
+  services.nginx.virtualHosts."lastlog.de" = {
+    serverAliases = [ "www.lastlog.de" ];
+    forceSSL = true;
+    enableACME = true;
+  };
+}
+```
+
+`/etc/nixos/blog.nixcloud.io.nix`, the second blog with the nixcloud.io theme, below
+https://nixcloud.io/blog:
+
+```nix
+{ ... }:
+{
+  imports = [ ./pankat.nix ];
+
+  services.pankat.instances."blog.nixcloud.io" = {
+    siteUrl = "https://nixcloud.io/blog";
+    subdir = "/blog";
+    port = 5001;
+    theme = "nixcloud.io";
+    git.url = "git@github.com:you/blog.nixcloud.io.git";
+    git.sshKey = "/etc/pankat/blog.nixcloud.io.deploy-key";
+    environmentFile = "/etc/pankat/blog.nixcloud.io.env";
+    nginx.virtualHost = "nixcloud.io";
+    # nixcloud.io/ is the main page, not the blog
+    nginx.redirectRoot = false;
+  };
+
+  services.nginx.virtualHosts."nixcloud.io" = {
+    forceSSL = true;
+    enableACME = true;
+  };
+}
+```
+
+`/etc/nixos/configuration.nix`:
+
+```nix
+{
+  imports = [
+    ./hardware-configuration.nix
+    ./blog.lastlog.de.nix
+    ./blog.nixcloud.io.nix
+  ];
+
+  security.acme = {
+    acceptTerms = true;
+    defaults.email = "info@nixcloud.io";
+  };
+  networking.firewall.allowedTCPPorts = [ 80 443 ];
+  nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  # ...
+}
+```
+
+the secrets and keys, outside of the nix store, once per blog:
+
+```bash
+mkdir -p /etc/pankat
+# PANKAT_JWT_TOKEN, PANKAT_ADMIN_PASSWORD and PANKAT_GITHUB_WEBHOOK_SECRET (see "admin login" and
+# "github webhook"); read by systemd as root
+cat > /etc/pankat/blog.lastlog.de.env <<EOT
+PANKAT_JWT_TOKEN=$(openssl rand -hex 32)
+PANKAT_ADMIN_PASSWORD=...
+PANKAT_GITHUB_WEBHOOK_SECRET=$(openssl rand -hex 32)
+EOT
+chmod 600 /etc/pankat/blog.lastlog.de.env
+# deploy key: add the .pub as a read-only deploy key of the repository on github
+ssh-keygen -t ed25519 -N "" -C blog.lastlog.de -f /etc/pankat/blog.lastlog.de.deploy-key
+chown pankat /etc/pankat/blog.lastlog.de.deploy-key   # the pankat user exists after the first nixos-rebuild
+```
+
+then `nixos-rebuild switch`; `systemctl status pankat-blog.lastlog.de pankat-blog.nixcloud.io` and
+`journalctl -u pankat-blog.lastlog.de-git` show how it went. the github webhook of each repository
+points to `https://lastlog.de/blog/github-webhook` and `https://nixcloud.io/blog/github-webhook`.
+
+### moving from /pankat-app
+
+the hand written `pankat-app` and `pankat-git-pull` services, `/pankat-app/pankat.toml` and the
+binaries in `/pankat-app` are replaced by the module:
+
+1. remove the two services from `configuration.nix`
+2. the assets: `/pankat-app/documents/assets` is now the theme from the nix store. check for changes
+   made on the server, `diff -r /pankat-app/documents/assets <pankat-rs>/documents/assets`, and put
+   them into pankat-rs (or into an own theme, `assets = <a derivation>;`)
+3. the secrets (`jwt_token`, `admin_password`, `github_webhook_secret`) of `pankat.toml` go into
+   `/etc/pankat/blog.lastlog.de.env`
+4. the checkout can be moved instead of cloned again; remove a token from its remote url:
+
+   ```bash
+   mkdir -p /nixcloud.webservices/blog.lastlog.de/documents
+   mv /pankat-app/documents/blog.lastlog.de /nixcloud.webservices/blog.lastlog.de/documents/
+   git -C /nixcloud.webservices/blog.lastlog.de/documents/blog.lastlog.de remote set-url origin git@github.com:you/blog.lastlog.de.git
+   chown -R pankat:pankat /nixcloud.webservices/blog.lastlog.de
+   ```
+
+   `output/` and `pankat.sqlite` don't need to move, pankat writes them again
+
+## with a flake
+
+the same instances in a flake based system:
 
 ```nix
 {
@@ -295,29 +494,11 @@ html documents in the output directory on file system changes.
         ./configuration.nix
         pankat.nixosModules.default
         {
-          services.pankat = {
-            enable = true;
+          services.pankat.instances."blog.lastlog.de" = {
             siteUrl = "https://lastlog.de/blog";
-            subdir = "/blog";
-            # optional: clone the documents to /var/lib/pankat/input and pull them every 10 minutes
-            git.url = "https://github.com/you/your-blog.git";
-            # PANKAT_JWT_TOKEN=... (`openssl rand -hex 32`) and PANKAT_ADMIN_PASSWORD=...,
-            # without it the admin login is disabled; PANKAT_GITHUB_WEBHOOK_SECRET=... enables
-            # the github webhook (git pull on push, see "github webhook")
-            environmentFile = "/etc/pankat.env";
+            port = 5000;
             nginx.virtualHost = "lastlog.de";
           };
-
-          services.nginx.virtualHosts."lastlog.de" = {
-            serverAliases = [ "www.lastlog.de" ];
-            forceSSL = true;
-            enableACME = true;
-          };
-          security.acme = {
-            acceptTerms = true;
-            defaults.email = "info@nixcloud.io";
-          };
-          networking.firewall.allowedTCPPorts = [ 80 443 ];
         }
       ];
     };
@@ -325,12 +506,11 @@ html documents in the output directory on file system changes.
 }
 ```
 
-* data: `/var/lib/pankat` (`dataDir`) holds `pankat.sqlite`, `input/` (posts/, media/) and
-  `output/`; nginx is added to the `pankat` group to read them
-* without `git.url`, put the documents into `/var/lib/pankat/input` yourself (owned by `pankat`)
-* `/` redirects to `/blog/index.html` (`nginx.redirectRoot`, on when `subdir` isn't "")
-* pankat listens on port 5000 (`port`) on all interfaces, keep it closed in the firewall
-* all options: [nixos-module.nix](nixos-module.nix)
+* without `git.url`, put the documents into `/nixcloud.webservices/<name>/documents/<name>` yourself
+  (owned by `pankat`)
+* `/` of the virtual host redirects to `<subdir>/index.html` (`nginx.redirectRoot`, on when `subdir`
+  isn't "")
+* several instances can also share one virtual host, with different `subdir`s
 
 # commands
 

@@ -66,15 +66,18 @@
         rec {
           packages.pankat = pankat-ifd;
           packages.pankat_wasm = pankat_wasm;
-          # bin/pankat + share/pankat/wasm and share/pankat/assets (pass them via --wasm and --assets),
-          # all a deployment needs besides the documents, see nixos-module.nix
+          # bin/pankat + share/pankat/wasm and share/pankat/themes/<theme> (pass them via --wasm and --assets),
+          # all a deployment needs besides the documents, see nixos-module.nix; share/pankat/assets is the
+          # blog.lastlog.de theme
           packages.default = symlinkJoin {
             name = "pankat-with-wasm";
             paths = [ packages.pankat ];
             postBuild = ''
-              mkdir -p $out/share/pankat
+              mkdir -p $out/share/pankat/themes
               ln -s ${packages.pankat_wasm} $out/share/pankat/wasm
-              ln -s ${./documents/assets} $out/share/pankat/assets
+              ln -s ${./documents/assets} $out/share/pankat/themes/blog.lastlog.de
+              ln -s ${./documents/nixcloud.io/assets} $out/share/pankat/themes/nixcloud.io
+              ln -s themes/blog.lastlog.de $out/share/pankat/assets
             '';
           };
           devShells.default = mkShell {
