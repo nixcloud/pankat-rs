@@ -404,8 +404,9 @@ https://nixcloud.io/blog:
     git.sshKey = "/etc/pankat/blog.nixcloud.io.deploy-key";
     environmentFile = "/etc/pankat/blog.nixcloud.io.env";
     nginx.virtualHost = "nixcloud.io";
-    # nixcloud.io/ is the main page, not the blog
-    nginx.redirectRoot = false;
+    # nixcloud.io/, nixcloud.io/blog and nixcloud.io/blog/ show the landing page posts/home.mdwn instead of
+    # the most recent article (index.html); only / itself redirects, other paths of the virtual host stay
+    nginx.landingPage = "home.html";
   };
 
   services.nginx.virtualHosts."nixcloud.io" = {
@@ -508,7 +509,8 @@ the same instances in a flake based system:
 
 * without `git.url`, put the documents into `/nixcloud.webservices/<name>/documents/<name>` yourself
   (owned by `pankat`)
-* `/` of the virtual host redirects to `<subdir>/index.html` (`nginx.redirectRoot`, on when `subdir`
+* `/` of the virtual host, `<subdir>` and `<subdir>/` redirect to `<subdir>/index.html`, the most recent
+  article, or to another page with `nginx.landingPage = "home.html";` (`/` only with `nginx.redirectRoot`, on when `subdir`
   isn't "")
 * several instances can also share one virtual host, with different `subdir`s
 

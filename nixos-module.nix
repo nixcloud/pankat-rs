@@ -180,7 +180,17 @@ let
           type = types.bool;
           default = config.subdir != "";
           defaultText = lib.literalExpression ''subdir != ""'';
-          description = "Redirect / of the virtual host to the blog.";
+          description = "Redirect / of the virtual host to the blog's `landingPage`.";
+        };
+        landingPage = mkOption {
+          type = types.str;
+          default = "index.html";
+          example = "home.html";
+          description = ''
+            Where <subdir> and <subdir>/ (and / with redirectRoot) redirect to, relative to the subdir:
+            index.html forwards to the most recent article, or a page of the blog like home.html (a special page,
+            posts/home.mdwn).
+          '';
         };
       };
     };
@@ -247,13 +257,28 @@ let
       Group = cfg.group;
       UMask = "0027";
     };
+    # an existing checkout follows git.url and git.branch: a changed url or branch (also back to the default
+    # branch, null) applies on the next run; the branch tracks origin, so the github webhook's git pull follows it
     script = ''
-      if [ -d ${lib.escapeShellArg i.input}/.git ]; then
-        git -C ${lib.escapeShellArg i.input} pull --ff-only
-      else
-        git clone ${lib.optionalString (i.git.branch != null) "--branch ${lib.escapeShellArg i.git.branch}"} \
-          ${lib.escapeShellArg i.git.url} ${lib.escapeShellArg i.input}
+      input=${lib.escapeShellArg i.input}
+      if [ ! -d "$input/.git" ]; then
+        exec git clone ${lib.optionalString (i.git.branch != null) "--branch ${lib.escapeShellArg i.git.branch}"} \
+          ${lib.escapeShellArg i.git.url} "$input"
       fi
+      cd "$input"
+      git remote set-url origin ${lib.escapeShellArg i.git.url}
+      git fetch --prune origin
+      ${if i.git.branch != null then "branch=${lib.escapeShellArg i.git.branch}" else ''
+        git remote set-head origin --auto >/dev/null
+        branch=$(git symbolic-ref --short refs/remotes/origin/HEAD)
+        branch=''${branch#origin/}
+      ''}
+      if [ "$(git symbolic-ref --short -q HEAD)" != "$branch" ]; then
+        echo "switching the checkout to the branch $branch"
+        git checkout "$branch"
+      fi
+      git branch --set-upstream-to="origin/$branch" >/dev/null
+      git merge --ff-only "origin/$branch"
     '';
   };
 
@@ -296,10 +321,11 @@ let
       "^~ ${s}/assets/" = if inStore i.assets then fromStore i.assets else static i.assets "";
       "^~ ${s}/wasm/" = fromStore i.wasm;
       "^~ ${s}/" = static i.output "";
+      "= ${s}/".return = "301 ${s}/${i.nginx.landingPage}";
     } // optionalAttrs (s != "") {
-      "= ${s}".return = "301 ${s}/index.html";
+      "= ${s}".return = "301 ${s}/${i.nginx.landingPage}";
     } // optionalAttrs i.nginx.redirectRoot {
-      "= /".return = "301 ${s}/index.html";
+      "= /".return = "301 ${s}/${i.nginx.landingPage}";
     };
 
   forInstances = f: mapAttrs' (name: i: f name i) instances;
