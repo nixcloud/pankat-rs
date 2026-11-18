@@ -1,26 +1,25 @@
 [[!SpecialPage]]
 [[!title about nixcloud]]
 
-# What is nixcloud?
+# about
 
-nixcloud is a platform for [Nix](https://nixos.org/) based projects and consulting.
+nixcloud is a collection of [nix](https://nixos.org/) related projects to make webservices with nix easy, see
+[home](home.html). it is managed by Joachim Schiele, who also offers nix consulting: [freelance](freelance.html).
 
-[Github](https://github.com/nixcloud/) - where we keep our projects!
+* [github](https://github.com/nixcloud) - where we keep our projects
+* [youtube](https://www.youtube.com/@nixcloud) - videos about them
+* [A Tour of Nix](https://nixcloud.io/tour/?id=1) - an introduction into the nix programming language
 
-## Our resources
+## this blog
 
-* [A Tour of Nix](https://nixcloud.io/tour/?id=1) - a beautifully crafted introduction into the Nix programming language.
-* [cargo (libnix)](https://github.com/nixcloud/cargo) - cargo with a nix backend: every crate is built in the nix sandbox
-* [libfenix](https://github.com/nixcloud/libfenix) - the rust toolchains of cargo (libnix), in the shape of fenix
-* [pankat](https://github.com/nixcloud/pankat-rs) - the static blog generator of this blog
-
-## This blog
+this blog is made with [pankat](https://github.com/nixcloud/pankat-rs): the articles are markdown files in a git
+repository, a `git push` publishes them.
 
 * use the `left` and `right` key on the keyboard to go back and forth in the articles
 * the [most recent article](index.html)
 * the [timeline](timeline.html) of all postings, with a tag/series filter
 
-## Imprint
+## imprint
 
 nixcloud is managed by Joachim Schiele, [info@nixcloud.io](mailto:info@nixcloud.io)
 

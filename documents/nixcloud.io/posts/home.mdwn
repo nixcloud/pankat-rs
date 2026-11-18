@@ -1,0 +1,39 @@
+[[!SpecialPage]]
+[[!title nixcloud]]
+
+[[!img /media/nixcloud-logo.png class="noFancy" style="float: right" width="120px"]]
+
+# what is nixcloud?
+
+nixcloud is a collection of [nix](https://nixos.org/) related projects to make **webservices with nix easy**,
+especially using [libnix](https://nlnet.nl/project/libnix/): nix as the backend of the package managers developers
+already use, so the same build serves development and deployment.
+
+it is a community project on [github](https://github.com/nixcloud): everything is open source, issues and pull
+requests are welcome.
+
+# projects
+
+* [cargo (libnix)](https://github.com/nixcloud/cargo) - cargo with nix as its build backend: `cargo build` as usual,
+  but every crate is built in the nix sandbox, reused across projects and exportable as nix code
+* [libfenix](https://github.com/nixcloud/libfenix) - the rust toolchains of cargo (libnix), prebuilt, in the shape of
+  [fenix](https://github.com/nix-community/fenix): `nix develop github:nixcloud/libfenix`
+* [libnix](https://lastlog.de/blog/timeline.html?filter=series::libnix) - nix as a cross platform backend for
+  language specific package managers, and nix on windows
+* [pankat](https://github.com/nixcloud/pankat-rs) - the git based blog generator of this blog: articles are markdown
+  in a git repository, a `git push` publishes them; with a NixOS module for nginx and several blogs per host
+* [nixcloud-webservices](https://github.com/nixcloud/nixcloud-webservices) - deployment of webservices on NixOS with
+  a reverse proxy, TLS and email abstraction
+* [A Tour of Nix](https://nixcloud.io/tour/?id=1) - an interactive introduction into the nix programming language
+
+# videos
+
+talks and screencasts about these projects are on the [nixcloud youtube channel](https://www.youtube.com/@nixcloud).
+
+# blog
+
+the [most recent article](index.html), all articles in the [timeline](timeline.html).
+
+# working with us
+
+nixcloud offers nix consulting, see [freelance](freelance.html).

@@ -1,0 +1,60 @@
+[[!SpecialPage]]
+[[!title freelance]]
+
+# nix consulting
+
+nixcloud is Joachim Schiele, a freelancer for [nix](https://nixos.org/) and [NixOS](https://nixos.org/): build
+systems, deployments and package management with nix.
+
+my CV: [lastlog.de/cv](https://lastlog.de/cv/)
+
+contact: [info@nixcloud.io](mailto:info@nixcloud.io)
+
+# nix contributions
+
+## cargo (libnix)
+
+[cargo (libnix)](https://github.com/nixcloud/cargo) is cargo with nix as its build backend. you keep using
+`cargo build`, `cargo run` and `cargo test`, but every crate is built by nix:
+
+* **reproducible**: each crate is built in the nix sandbox, with exactly the system libraries you declare
+* **shared**: a crate built once is reused by every project and, with a binary cache, every machine
+* **deployable**: the same build can be exported as nix code, so the project builds with nix alone
+
+it comes with cross compiling (musl, wasm32, aarch64, riscv64, …) and with
+[libfenix](https://github.com/nixcloud/libfenix), prebuilt rust toolchains with cargo (libnix) as their `cargo`.
+it is meant as a contribution of a nix backend to the official cargo.
+
+## libnix
+
+[libnix](https://nlnet.nl/project/libnix/), an [NLnet](https://nlnet.nl/) project, aims to make nix a generic,
+cross platform backend for language specific package managers, so nix can be used during development and not only
+for deployment afterwards. it consists of two parts:
+
+1. **nix on windows**: a port of nix to windows using MinGW
+2. **libnix PM backend**: nix as the backend of package managers like cargo, npm or pip; cargo (libnix) is the first
+
+the articles of the libnix series: [timeline](https://lastlog.de/blog/timeline.html?filter=series::libnix)
+
+## nixcloud-webservices
+
+[nixcloud-webservices](https://github.com/nixcloud/nixcloud-webservices), an extension of nixpkgs for the
+deployment of web technologies on NixOS:
+
+* **nixcloud.webservices**: webservices like mediawiki, mattermost, roundcube, hydra or leaps, each deployed with a
+  few lines of nix
+* **nixcloud.reverse-proxy**: one reverse proxy in front of all of them
+* **nixcloud.TLS**: certificates for all of them
+* **nixcloud.email**: an email server abstraction
+* **nixcloud.container**: containers, [nixcloud-container](https://github.com/nixcloud/nixcloud-container)
+
+it was sponsored by the [Internet Society](https://www.internetsociety.org/), [ISOC.nl](https://ISOC.nl) and the
+NLnet [internet hardening fund](https://nlnet.nl/internethardening/). it is currently unmaintained; if there is
+interest or funding, we can continue it.
+
+## more
+
+* [A Tour of Nix](https://nixcloud.io/tour/?id=1), an interactive introduction into the nix language
+* [pankat](https://github.com/nixcloud/pankat-rs), the git based blog generator of this blog and
+  [lastlog.de/blog](https://lastlog.de/blog/)
+* all projects: [github.com/nixcloud](https://github.com/nixcloud)
