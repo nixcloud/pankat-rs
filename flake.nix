@@ -17,7 +17,7 @@
           };
 
           lf = import libfenix { inherit system pkgs; };
-          # rustc 1.99.0 + cargo (libnix) 1.99.0+v3 + the host std
+          # rustc 1.99.0 + cargo (libnix) 1.99.0+v4 + the host std
           rust_toolchain = lf.rust-1_99.minimalToolchain;
           # wasm-pack checks the sysroot for the std of its target
           wasm_toolchain = lf.combine [ rust_toolchain lf.targets.wasm32-unknown-unknown.rust-1_99.rust-std ];
